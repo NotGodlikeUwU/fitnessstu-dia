@@ -39,7 +39,7 @@ p{color:#554e66}
 .art img{position:absolute;top:4%;height:166%;left:46%;transform:translateX(-50%);filter:drop-shadow(5px 8px 14px #30126b22)}
 .star{position:absolute;right:5%;top:15%;width:12%;fill:white}
 .tag{position:absolute;right:0;bottom:10%;background:#fffffff5;border-radius:20px;padding:15px 24px;box-shadow:0 10px 40px #2b0d651c;line-height:1.4;font-weight:bold;font-size:21px;transform:rotate(-4deg)}
-.tag small{display:block;font-weight:400;color:#635a76;font-size:14px}
+.tag small{display:block;max-width:23ch;text-wrap:balance;font-weight:400;color:#635a76;font-size:14px}
 section.wrap{padding:72px 0}
 h2{font-size:clamp(36px,4vw,60px);letter-spacing:-.06em;line-height:1.1}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:35px;align-items:start}
@@ -188,6 +188,7 @@ body:has(#viewer[open]){overflow:hidden}
 .brand img{height:2.4em;width:1em;object-fit:cover;margin-left:8px}.brand{white-space:nowrap}
 @media(max-width:360px){header.wrap{width:94%}header .brand img{margin-left:4px}}
 @media(min-width:801px) and (max-width:860px){header .brand{font-size:19px}header .btn{padding-inline:13px}}
+@media(max-width:800px){.tag{bottom:6%;right:0}.tag small{font-size:13px}}
 </style></head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tg" viewBox="0 0 24 24"><path d="M2 11 21 3q2-1 1.6 1.6l-3.1 15q-.3 2-2.3.8l-6-4.4q-1-.7.1-1.7L18 8q.6-.8-.4-.4L8 13.7q-1 .6-2 .2l-4-1.2q-2-.7 0-1.7"/></symbol></svg>
@@ -203,7 +204,7 @@ body:has(#viewer[open]){overflow:hidden}
 <p>Персональные и групповые тренировки с&nbsp;нагрузкой под ваши цели и уровень подготовки.</p>
 <a class="btn" href="#workouts">Выбрать тренировку <span aria-hidden="true">↓</span></a>
 </div>
-<div class="art"><div class="disc"></div><img src="diana.png" alt="Диана, главный тренер ФитнесстуДии"><svg class="star" viewBox="0 0 100 100"><path d="M50 0Q54 46 100 50Q54 54 50 100Q46 54 0 50Q46 46 50 0"/></svg><div class="tag">Диана, 52 года<small>Главный тренер</small></div></div>
+<div class="art"><div class="disc"></div><img src="diana.png" alt="Диана, персональный тренер и тренер групповых программ ФитнесстуДии"><svg class="star" viewBox="0 0 100 100"><path d="M50 0Q54 46 100 50Q54 54 50 100Q46 54 0 50Q46 46 50 0"/></svg><div class="tag">Диана, 52 года<small>Персональный тренер и тренер групповых программ</small></div></div>
 </div></section>
 <section class="wrap" id="workouts"><h2>Тренировки</h2><div class="included"><h3>Что входит в тренировку</h3><ul><li>Еженедельные замеры</li><li>Фото для отслеживания прогресса</li><li>Коррекция питания по группе крови</li></ul></div>
 <div class="grid">
