@@ -203,12 +203,17 @@ body:has(#viewer[open]){overflow:hidden}
 .photoLink{text-decoration:underline;text-underline-offset:3px;cursor:zoom-in}
 @media(max-width:980px){.workPhoto{flex-basis:calc((100% - 32px)/3)}}
 @media(max-width:700px){.workPhoto{flex-basis:80%}}
+.calendarLink,.quickSchedule{color:#6230ce}
+.quickSchedule{display:block;width:fit-content;margin-top:18px;font-size:16px;font-weight:bold}
+.quickSchedule:hover{text-decoration:underline}
+@media(min-width:801px) and (max-width:1270px){header.wrap{width:96%}nav{gap:14px;font-size:14px}header .brand{font-size:20px}}
+@media(min-width:801px) and (max-width:1040px){header .btn{font-size:0;padding:11px;gap:0}header .social{gap:3px}nav{font-size:13px;gap:10px}header .brand{font-size:18px}}
 </style></head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tg" viewBox="0 0 24 24"><path d="M2 11 21 3q2-1 1.6 1.6l-3.1 15q-.3 2-2.3.8l-6-4.4q-1-.7.1-1.7L18 8q.6-.8-.4-.4L8 13.7q-1 .6-2 .2l-4-1.2q-2-.7 0-1.7"/></symbol></svg>
 <header class="wrap"><a class="brand" href="#top"><i></i>Фитнессту<span>Дия</span><img src="michael-jackson-vector.png" alt=""></a>
-<nav id="menu"><a href="#workouts">Тренировки</a><a href="#about">О тренере</a><a href="#awards">Дипломы</a><a href="#contacts">Контакты</a></nav><div class="social"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/diana_fitnesstrainer_/" class="insta" aria-label="Instagram Дианы" title="Instagram Дианы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></svg></a>
-<a class="btn" href="https://t.me/vitnesstu_Di_ya"><svg><use href="#tg"/></svg>Telegram</a></div>
+<nav id="menu"><a href="#workouts">Тренировки</a><a class="calendarLink" href="schedule.html">Расписание на месяц</a><a href="#about">О тренере</a><a href="#awards">Дипломы</a><a href="#contacts">Контакты</a></nav><div class="social"><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/diana_fitnesstrainer_/" class="insta" aria-label="Instagram Дианы" title="Instagram Дианы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+<a class="btn" aria-label="Telegram" href="https://t.me/vitnesstu_Di_ya"><svg><use href="#tg"/></svg>Telegram</a></div>
 <button aria-label="Меню" aria-controls="menu" aria-expanded="false">☰</button></header>
 <main>
 <section class="hero"><div class="wrap">
@@ -216,7 +221,7 @@ body:has(#viewer[open]){overflow:hidden}
 <div class="loc"><svg width="19" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><a href="#contacts">Остановка «Тарасково»</a></div>
 <h1>Фитнес <em>с Дианой</em></h1>
 <p>Персональные и групповые тренировки с&nbsp;нагрузкой под ваши цели и уровень подготовки.</p>
-<a class="btn" href="#workouts">Выбрать тренировку <span aria-hidden="true">↓</span></a>
+<a class="btn" href="#workouts">Выбрать тренировку <span aria-hidden="true">↓</span></a><a class="quickSchedule" href="schedule.html">Расписание на месяц →</a>
 </div>
 <div class="art"><div class="disc"></div><img src="diana.png" alt="Диана, персональный тренер и тренер групповых программ ФитнесстуДии"><svg class="star" viewBox="0 0 100 100"><path d="M50 0Q54 46 100 50Q54 54 50 100Q46 54 0 50Q46 46 50 0"/></svg><div class="tag">Диана, 52 года<small>Персональный тренер и тренер групповых программ</small></div></div>
 </div></section>
