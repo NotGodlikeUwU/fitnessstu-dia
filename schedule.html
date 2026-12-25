@@ -36,6 +36,14 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 .dot{width:14px;height:14px;border-radius:50%}
 #status{text-align:center;font-size:14px;color:#625775;margin-top:8px}
 @media(max-width:800px){main{display:flex;flex-direction:column;align-items:stretch;gap:22px;max-width:520px}section{display:contents}h1{font-size:clamp(31px,7vw,46px);margin:0}em{display:inline}p{order:2;margin:0;max-width:none}.call{order:3;text-align:center}.brand{font-size:18px}header a{font-size:14px}header .wrap{height:66px}.days{margin:14px 0}.loc{font-size:12px}.panel{border-radius:22px}}
+
+@media(prefers-reduced-motion:no-preference){
+ body{animation:pageIn .48s ease-out}
+ @keyframes pageIn{from{opacity:0}to{opacity:1}}
+}
+.sheet{position:relative;overflow:hidden}
+.bar .sheet{flex:1;text-align:center;min-width:0}
+.sheet .outgoing{position:absolute;inset:0 0 auto;pointer-events:none}
 </style></head>
 <body>
 <header><div class="wrap"><a class="brand" href="./index.html"><i></i>Фитнессту<span>Дия</span></a><a href="./index.html">← На главную</a></div></header>
@@ -44,8 +52,8 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 <p>Выберите удобный день и позвоните Диане, чтобы согласовать время тренировки.</p>
 <a class="call" href="tel:+79161619686">Позвонить Диане</a></section>
 <div class="panel">
-<div class="bar"><button id="prev" disabled aria-label="Предыдущий месяц">←</button><h2 id="month" aria-live="polite">Расписание</h2><button id="next" disabled aria-label="Следующий месяц">→</button></div>
-<div class="days" id="days"></div>
+<div class="bar"><button id="prev" disabled aria-label="Предыдущий месяц">←</button><div class="sheet"><h2 id="month" aria-live="polite">Расписание</h2></div><button id="next" disabled aria-label="Следующий месяц">→</button></div>
+<div class="sheet"><div class="days" id="days"></div></div>
 <div class="legend"><i class="dot"></i>Дни, в которые мы работаем</div>
 <div id="status" role="status">Загружаем расписание…</div>
 </div></main>
@@ -59,16 +67,7 @@ function loadCalendar(){
  if(!months.length)months.push(key);
  let index=months.findIndex(m=>m>=key);
  if(index<0)index=months.length-1;
- let firstRender=true;
  function render(){
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && el('days').animate){
-   const targets=firstRender?[document.querySelector('.panel')]:[el('month'),el('days'),el('status')];
-   for(const target of targets){
-    target.getAnimations().forEach(animation=>animation.cancel());
-    target.animate([{opacity:0},{opacity:1}],{duration:firstRender?500:320,easing:'ease-out'});
-   }
-  }
-  firstRender=false;
   const m=months[index], [year,num]=m.split('-').map(Number);
   el('month').textContent='Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' ')[num-1]+' '+year;
   el('prev').disabled=index===0;
@@ -87,8 +86,34 @@ function loadCalendar(){
   }
   el('status').textContent=!count?'Даты пока не назначены':m<key?'Прошедший месяц':'Дней в расписании — '+count;
  }
- el('prev').onclick=()=>{index--;render()};
- el('next').onclick=()=>{index++;render()};
+ function turn(direction){
+  if(!months[index+direction])return;
+  index+=direction;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el('days').animate){render();return}
+  const sheets=[el('month'),el('days')].map(current=>{
+   const frame=current.parentElement;
+   frame.getAnimations({subtree:true}).forEach(a=>a.finish());
+   frame.querySelector('.outgoing')?.remove();
+   const old=current.cloneNode(true);
+   old.removeAttribute('id');
+   old.removeAttribute('aria-live');
+   old.setAttribute('aria-hidden','true');
+   old.classList.add('outgoing');
+   frame.append(old);
+   return {frame,current,old,height:frame.offsetHeight};
+  });
+  render();
+  const options={duration:440,easing:'cubic-bezier(.22,.7,.25,1)'};
+  for(const {frame,current,old,height} of sheets){
+   const end=frame.offsetHeight;
+   if(height!==end)frame.animate([{height:height+'px'},{height:end+'px'}],options);
+   const shift=n=>({transform:'translateX('+n*direction*105+'%)'});
+   current.animate([shift(1),shift(0)],options);
+   old.animate([shift(0),shift(-1)],options).onfinish=()=>old.remove();
+  }
+ }
+ el('prev').onclick=()=>turn(-1);
+ el('next').onclick=()=>turn(1);
  render();
 }
 const script=document.createElement('script');
