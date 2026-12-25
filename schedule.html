@@ -46,7 +46,7 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 <div class="panel">
 <div class="bar"><button id="prev" disabled aria-label="Предыдущий месяц">←</button><h2 id="month" aria-live="polite">Расписание</h2><button id="next" disabled aria-label="Следующий месяц">→</button></div>
 <div class="days" id="days"></div>
-<div class="legend"><i class="dot"></i>Дни тренировок с Дианой</div>
+<div class="legend"><i class="dot"></i>Дни, в которые мы работаем</div>
 <div id="status" role="status">Загружаем расписание…</div>
 </div></main>
 <script>
@@ -59,7 +59,16 @@ function loadCalendar(){
  if(!months.length)months.push(key);
  let index=months.findIndex(m=>m>=key);
  if(index<0)index=months.length-1;
+ let firstRender=true;
  function render(){
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && el('days').animate){
+   const targets=firstRender?[document.querySelector('.panel')]:[el('month'),el('days'),el('status')];
+   for(const target of targets){
+    target.getAnimations().forEach(animation=>animation.cancel());
+    target.animate([{opacity:0},{opacity:1}],{duration:firstRender?500:320,easing:'ease-out'});
+   }
+  }
+  firstRender=false;
   const m=months[index], [year,num]=m.split('-').map(Number);
   el('month').textContent='Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' ')[num-1]+' '+year;
   el('prev').disabled=index===0;
