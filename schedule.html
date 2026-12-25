@@ -56,13 +56,13 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 </div></main>
 <script>
 const el=id=>document.getElementById(id);
-function loadCalendar(){
+function loadCalendar(preferred){
  const dates=new Set(window.studioDates);
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
  const key=today.slice(0,7);
  const months=[...new Set([...dates].map(d=>d.slice(0,7)))].sort();
  if(!months.length)months.push(key);
- let index=months.findIndex(m=>m>=key);
+ let index=months.findIndex(m=>m>=(preferred||key));
  if(index<0)index=months.length-1;
  function render(){
   const m=months[index], [year,num]=m.split('-').map(Number);
@@ -112,10 +112,31 @@ function loadCalendar(){
  el('prev').onclick=()=>turn(-1);
  el('next').onclick=()=>turn(1);
  render();
+ return ()=>months[index];
+}
+let selectedMonth,checking=false;
+async function syncDates(){
+ if(checking || document.hidden || location.protocol==='file:')return;
+ checking=true;
+ try{
+  const result=await fetch('schedule.js?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!result.ok)return;
+  const raw=(await result.text()).trim();
+  if(!raw.startsWith('window.studioDates = '))return;
+  const updated=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,''));
+  if(!Array.isArray(updated)||!updated.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))return;
+  if(selectedMonth&&JSON.stringify(updated)===JSON.stringify(window.studioDates))return;
+  window.studioDates=updated;
+  selectedMonth=loadCalendar(selectedMonth?.());
+ }catch{ /* Keep the last successfully loaded dates when offline. */ }
+ finally{checking=false}
 }
 const script=document.createElement('script');
 script.src='schedule.js'+(location.protocol==='file:'?'':'?v='+Date.now());
-script.onload=loadCalendar;
+script.onload=()=>{selectedMonth=loadCalendar()};
 script.onerror=()=>el('status').textContent='Не удалось загрузить даты. Уточните их у Дианы по телефону.';
 document.head.append(script);
+setInterval(syncDates,30000);
+document.addEventListener('visibilitychange',syncDates);
+window.addEventListener('online',syncDates);
 </script></body></html>
