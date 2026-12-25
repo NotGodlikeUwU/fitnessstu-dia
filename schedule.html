@@ -56,13 +56,20 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 </div></main>
 <script>
 const el=id=>document.getElementById(id);
+function moscowDay(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+}
+let renderedDay;
 function loadCalendar(preferred){
  const dates=new Set(window.studioDates);
- const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+ const today=renderedDay=moscowDay();
  const key=today.slice(0,7);
  const months=[...new Set([...dates].map(d=>d.slice(0,7)))].sort();
  if(!months.length)months.push(key);
- let index=months.findIndex(m=>m>=(preferred||key));
+ // Keep a manually chosen month only while it still contains training dates.
+ let index=months.indexOf(preferred);
+ if(index<0)index=months.findIndex(m=>m>=key);
+ let manual=months.includes(preferred);
  if(index<0)index=months.length-1;
  function render(){
   const m=months[index], [year,num]=m.split('-').map(Number);
@@ -85,6 +92,7 @@ function loadCalendar(preferred){
  }
  function turn(direction){
   if(!months[index+direction])return;
+  manual=true;
   index+=direction;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el('days').animate){render();return}
   const sheets=[el('month'),el('days')].map(current=>{
@@ -112,7 +120,7 @@ function loadCalendar(preferred){
  el('prev').onclick=()=>turn(-1);
  el('next').onclick=()=>turn(1);
  render();
- return ()=>months[index];
+ return ()=>manual?months[index]:undefined;
 }
 let selectedMonth,checking=false;
 async function syncDates(){
@@ -125,7 +133,7 @@ async function syncDates(){
   if(!raw.startsWith('window.studioDates = '))return;
   const updated=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,''));
   if(!Array.isArray(updated)||!updated.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))return;
-  if(selectedMonth&&JSON.stringify(updated)===JSON.stringify(window.studioDates))return;
+  if(renderedDay===moscowDay()&&selectedMonth&&JSON.stringify(updated)===JSON.stringify(window.studioDates))return;
   window.studioDates=updated;
   selectedMonth=loadCalendar(selectedMonth?.());
  }catch{ /* Keep the last successfully loaded dates when offline. */ }
@@ -139,4 +147,5 @@ document.head.append(script);
 setInterval(syncDates,30000);
 document.addEventListener('visibilitychange',syncDates);
 window.addEventListener('online',syncDates);
+window.addEventListener('pageshow',e=>{if(e.persisted)syncDates()});
 </script></body></html>
