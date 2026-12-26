@@ -203,9 +203,19 @@ body:has(#viewer[open]){overflow:hidden}
 .photoLink{text-decoration:underline;text-underline-offset:3px;cursor:zoom-in}
 @media(max-width:980px){.workPhoto{flex-basis:calc((100% - 32px)/3)}}
 @media(max-width:700px){.workPhoto{flex-basis:80%}}
-.calendarLink,.quickSchedule{color:#6230ce}
-.quickSchedule{display:block;width:fit-content;margin-top:18px;font-size:16px;font-weight:bold}
-.quickSchedule:hover{text-decoration:underline}
+.calendarLink{color:#6230ce;background:#f0e9ff;border-radius:30px;padding:9px 14px}
+.calendarLink:hover{background:#e2d5ff}
+.heroActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.heroActions .btn{justify-content:center;min-height:60px;padding:15px 21px;gap:10px}
+.heroActions .quickSchedule{font-size:18px;background:#6424e5;box-shadow:0 8px 20px #6424e534}
+.heroActions .quickSchedule:hover{background:#5014c7}
+.heroActions .quickSchedule svg{fill:none;width:24px;height:24px}
+.heroActions .choose{color:#6028ca;background:#ffffffba;border:2px solid #bca3f5}
+.heroActions .choose:hover{background:white;border-color:#7847d9}
+@media(max-width:1150px){.heroActions{flex-direction:column;align-items:stretch;width:min(100%,305px);gap:10px}.heroActions .choose{min-height:48px;padding:10px}.heroActions .quickSchedule{padding:14px 10px}}
+@media(min-width:801px) and (max-width:1080px){.calendarLink{padding:6px 3px}}
+@media(max-width:800px){.heroActions{width:100%}}
+@media(max-width:360px){.heroActions .quickSchedule{font-size:16px}}
 @media(min-width:801px) and (max-width:1270px){header.wrap{width:96%}nav{gap:14px;font-size:14px}header .brand{font-size:20px}}
 @media(min-width:801px) and (max-width:1040px){header .btn{font-size:0;padding:11px;gap:0}header .social{gap:3px}nav{font-size:13px;gap:10px}header .brand{font-size:18px}}
 </style></head>
@@ -221,7 +231,9 @@ body:has(#viewer[open]){overflow:hidden}
 <div class="loc"><svg width="19" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><a href="#contacts">ПГТ Калининец 1Б</a></div>
 <h1>Фитнес <em>с Дианой</em></h1>
 <p>Персональные и групповые тренировки с&nbsp;нагрузкой под ваши цели и уровень подготовки.</p>
-<a class="btn" href="#workouts">Выбрать тренировку <span aria-hidden="true">↓</span></a><a class="quickSchedule" href="schedule.html">Расписание на месяц →</a>
+<div class="heroActions">
+<a class="btn quickSchedule" href="schedule.html"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>Расписание на месяц <span aria-hidden="true">→</span></a>
+<a class="btn choose" href="#workouts">Выбрать тренировку <span aria-hidden="true">↓</span></a></div>
 </div>
 <div class="art"><div class="disc"></div><img src="diana.png" alt="Диана, персональный тренер и тренер групповых программ ФитнесстуДии"><svg class="star" viewBox="0 0 100 100"><path d="M50 0Q54 46 100 50Q54 54 50 100Q46 54 0 50Q46 46 50 0"/></svg><div class="tag">Диана, 52 года<small>Персональный тренер и тренер групповых программ</small></div></div>
 </div></section>
