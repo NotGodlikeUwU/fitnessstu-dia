@@ -41,20 +41,93 @@ h2{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.04em;margin:0}
 .sheet{position:relative;overflow:hidden}
 .bar .sheet{flex:1;text-align:center;min-width:0}
 .sheet .outgoing{position:absolute;inset:0 0 auto;pointer-events:none}
+
+main{row-gap:32px}
+.days button.free{position:relative;width:100%;height:auto;aspect-ratio:1;padding:0;border-radius:50%;font-size:clamp(14px,1.5vw,19px)}
+.days button.free:after{content:"";position:absolute;bottom:9%;height:13%;aspect-ratio:1;background:#deff88;border-radius:50%}
+.days button.free:is(:hover,[aria-pressed=true]){background:#391683;box-shadow:inset 0 0 0 2px #b89aff}
+#selection{margin-top:12px;padding:12px 8px;text-align:center;border-radius:15px;background:#f1ebff;color:#4b2099;font-size:15px;font-weight:bold}
+#groups{grid-column:1/-1}
+#groups h2{margin-bottom:18px}
+#classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.lesson{background:white;border-radius:16px;display:flex;align-items:center;gap:14px;padding:16px;font-weight:bold}
+.lesson time{color:#6230ce;font-size:16px;white-space:nowrap;min-width:100px}
+.lesson strong{margin-left:auto;color:#6230ce;background:#f2ecff;border-radius:20px;padding:5px 12px}
+.lesson.chosen{box-shadow:inset 0 0 0 2px var(--p)}
+@media(max-width:800px){#classes{grid-template-columns:1fr}.lesson{font-size:15px;padding:13px 10px;gap:8px}.lesson time{min-width:76px;font-size:14px}.lesson strong{padding:4px 8px}main{row-gap:18px}}
 </style></head>
 <body>
 <header><div class="wrap"><a class="brand" href="./index.html"><i></i>Фитнессту<span>Дия</span></a><a href="./index.html">← На главную</a></div></header>
 <main class="wrap">
 <section><div class="loc">ПГТ Калининец 1Б</div><h1>Расписание <em>на месяц</em></h1>
-<p>Выберите удобный день и позвоните Диане, чтобы согласовать время тренировки.</p>
+<p>Выберите удобный день и позвоните Диане, чтобы записаться на тренировку.</p>
 <a class="call" href="tel:+79161619686">Позвонить Диане</a></section>
 <div class="panel">
 <div class="bar"><button id="prev" disabled aria-label="Предыдущий месяц">←</button><div class="sheet"><h2 id="month" aria-live="polite">Расписание</h2></div><button id="next" disabled aria-label="Следующий месяц">→</button></div>
 <div class="sheet"><div class="days" id="days"></div></div>
 <div class="legend"><i class="dot"></i>Дни, в которые мы работаем</div>
 <div id="status" role="status">Загружаем расписание…</div>
-</div></main>
+<div id="selection" aria-live="polite" hidden></div></div>
+<div id="groups" hidden><h2 id="groupTitle"></h2><div id="classes"></div></div></main>
 <script>
+const lessons={
+ "2027-01-04": [
+  "17:00",
+  "Fitpump Women"
+ ],
+ "2027-01-05": [
+  "17:00",
+  "Fitfighting"
+ ],
+ "2027-01-08": [
+  "17:00",
+  "Fitenergy"
+ ],
+ "2027-01-09": [
+  "17:00",
+  "ABS Stretching"
+ ],
+ "2027-01-12": [
+  "18:00",
+  "Зумба"
+ ],
+ "2027-01-13": [
+  "18:00",
+  "Функционал"
+ ],
+ "2027-01-16": [
+  "18:00",
+  "Rolling Strong"
+ ],
+ "2027-01-17": [
+  "18:00",
+  "Stretching"
+ ],
+ "2027-01-20": [
+  "18:00",
+  "Fitpump Men"
+ ],
+ "2027-01-21": [
+  "18:00",
+  "Fitenergy"
+ ],
+ "2027-01-24": [
+  "18:00",
+  "Функционал"
+ ],
+ "2027-01-25": [
+  "18:00",
+  "Rolling Strong"
+ ],
+ "2027-01-28": [
+  "18:00",
+  "ABS Stretching"
+ ],
+ "2027-01-29": [
+  "18:00",
+  "Зумба"
+ ]
+};
 const el=id=>document.getElementById(id);
 function moscowDay(){
  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
@@ -80,14 +153,41 @@ function loadCalendar(preferred){
   grid.replaceChildren();
   for(const name of 'Пн Вт Ср Чт Пт Сб Вс'.split(' '))grid.appendChild(document.createElement('b')).textContent=name;
   let count=0;
+  const list=el('classes'),selection=el('selection');
+  list.replaceChildren();
+  selection.hidden=true;
+  el('groupTitle').textContent='Групповые тренировки · '+el('month').textContent.toLowerCase();
   for(let n=1;n<=new Date(year,num,0).getDate();n++){
-   const day=document.createElement('span'),iso=m+'-'+String(n).padStart(2,'0');
+   const iso=m+'-'+String(n).padStart(2,'0');
+   const lesson=dates.has(iso)&&lessons[iso];
+   const day=document.createElement(lesson?'button':'span');
    if(n===1)day.style.gridColumnStart=new Date(year,num-1,1).getDay()||7;
    day.textContent=n;
    if(dates.has(iso)){day.className='free';count++;day.setAttribute('aria-label',n+' — день тренировки')}
    if(iso===today)day.setAttribute('aria-current','date');
+   if(lesson){
+    const [hour,name]=lesson;
+    const label=new Date(year,num-1,n).toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'});
+    const row=document.createElement('div');
+    row.className='lesson';
+    const date=document.createElement('time'),time=document.createElement('strong');
+    date.dateTime=iso+'T'+hour+':00+03:00';
+    date.textContent=label;
+    time.textContent=hour;
+    row.append(date,document.createTextNode(name),time);
+    list.append(row);
+    day.setAttribute('aria-label',label+' '+name+' '+hour);
+    day.setAttribute('aria-pressed','false');
+    day.onclick=()=>{
+     grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===day)));
+     for(const item of list.children)item.classList.toggle('chosen',item===row);
+     selection.textContent=label+' · '+hour+' · '+name;
+    };
+   }
    grid.append(day);
   }
+  el('groups').hidden=selection.hidden=!list.childElementCount;
+  selection.textContent='Нажмите на дату с точкой, чтобы увидеть занятие';
   el('status').textContent=!count?'Даты пока не назначены':m<key?'Прошедший месяц':'Дней в расписании — '+count;
  }
  function turn(direction){
@@ -102,7 +202,7 @@ function loadCalendar(preferred){
    const old=current.cloneNode(true);
    old.removeAttribute('id');
    old.removeAttribute('aria-live');
-   old.setAttribute('aria-hidden','true');
+   old.setAttribute('aria-hidden','true');old.inert=true;
    old.classList.add('outgoing');
    frame.append(old);
    return {frame,current,old,height:frame.offsetHeight};
@@ -141,7 +241,7 @@ async function syncDates(){
 }
 const script=document.createElement('script');
 script.src='schedule.js'+(location.protocol==='file:'?'':'?v='+Date.now());
-script.onload=()=>{selectedMonth=loadCalendar()};
+script.onload=()=>{selectedMonth=loadCalendar(new URLSearchParams(location.search).get('month'))};
 script.onerror=()=>el('status').textContent='Не удалось загрузить даты. Уточните их у Дианы по телефону.';
 document.head.append(script);
 setInterval(syncDates,30000);
