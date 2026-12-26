@@ -67,6 +67,9 @@ main{row-gap:32px}
  #lessonTip.visible{transition-delay:0s}
  .days button.free{transition:background .18s,box-shadow .18s}
 }
+#lessonTip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;max-width:min(360px,calc(100vw - 24px))}
+#lessonTip strong,.lesson,#selection{overflow-wrap:anywhere}
+.lesson time,.lesson strong{flex-shrink:0}
 </style></head>
 <body>
 <header><div class="wrap"><a class="brand" href="./index.html"><i></i>Фитнессту<span>Дия</span></a><a href="./index.html">← На главную</a></div></header>
@@ -82,64 +85,7 @@ main{row-gap:32px}
 <div id="selection" aria-live="polite" hidden></div></div>
 <div id="groups" hidden><h2 id="groupTitle"></h2><div id="classes"></div></div></main><div id="lessonTip" role="tooltip"><strong></strong><time></time></div>
 <script>
-const lessons={
- "2027-01-04": [
-  "17:00",
-  "Fitpump Women"
- ],
- "2027-01-05": [
-  "17:00",
-  "Fitfighting"
- ],
- "2027-01-08": [
-  "17:00",
-  "Fitenergy"
- ],
- "2027-01-09": [
-  "17:00",
-  "ABS Stretching"
- ],
- "2027-01-12": [
-  "18:00",
-  "Зумба"
- ],
- "2027-01-13": [
-  "18:00",
-  "Функционал"
- ],
- "2027-01-16": [
-  "18:00",
-  "Rolling Strong"
- ],
- "2027-01-17": [
-  "18:00",
-  "Stretching"
- ],
- "2027-01-20": [
-  "18:00",
-  "Fitpump Men"
- ],
- "2027-01-21": [
-  "18:00",
-  "Fitenergy"
- ],
- "2027-01-24": [
-  "18:00",
-  "Функционал"
- ],
- "2027-01-25": [
-  "18:00",
-  "Rolling Strong"
- ],
- "2027-01-28": [
-  "18:00",
-  "ABS Stretching"
- ],
- "2027-01-29": [
-  "18:00",
-  "Зумба"
- ]
-};
+
 const el=id=>document.getElementById(id);
 const tip=el('lessonTip');
 let anchor=null;
@@ -157,10 +103,15 @@ function placeTip(){
  tip.style.top=(below?r.bottom+12:r.top-tip.offsetHeight-12)+'px';
  tip.style.setProperty('--arrow',(mid-left)+'px');
 }
-function showTip(day,name,hour){
+function showTip(day,lesson){
  anchor=day;
- tip.querySelector('strong').textContent=name;
- tip.querySelector('time').textContent=hour;
+ tip.replaceChildren();
+ for(const [hour,name] of lesson.slice(0,4)){
+  const title=document.createElement('strong'),time=document.createElement('time');
+  title.textContent=name;time.textContent=hour;
+  tip.append(title,time);
+ }
+ if(lesson.length>4)tip.append('Ещё '+(lesson.length-4)+' в списке');
  placeTip();
  tip.classList.add('visible');
 }
@@ -175,6 +126,11 @@ function moscowDay(){
 let renderedDay;
 function loadCalendar(preferred){
  const dates=new Set(window.studioDates);
+ const lessons=new Map();
+ for(const [date,time,name] of window.studioGroups||[]){
+  if(!lessons.has(date))lessons.set(date,[]);
+  lessons.get(date).push([time,name]);
+ }
  const today=renderedDay=moscowDay();
  const key=today.slice(0,7);
  const months=[...new Set([...dates].map(d=>d.slice(0,7)))].sort();
@@ -200,15 +156,16 @@ function loadCalendar(preferred){
   el('groupTitle').textContent='Групповые тренировки · '+el('month').textContent.toLowerCase();
   for(let n=1;n<=new Date(year,num,0).getDate();n++){
    const iso=m+'-'+String(n).padStart(2,'0');
-   const lesson=dates.has(iso)&&lessons[iso];
+   const lesson=dates.has(iso)&&lessons.get(iso);
    const day=document.createElement(lesson?'button':'span');
    if(n===1)day.style.gridColumnStart=new Date(year,num-1,1).getDay()||7;
    day.textContent=n;
    if(dates.has(iso)){day.className='free';count++;day.setAttribute('aria-label',n+' — день тренировки')}
    if(iso===today)day.setAttribute('aria-current','date');
    if(lesson){
-    const [hour,name]=lesson;
+    const rows=[];
     const label=new Date(year,num-1,n).toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'});
+    for(const [hour,name] of lesson){
     const row=document.createElement('div');
     row.className='lesson';
     const date=document.createElement('time'),time=document.createElement('strong');
@@ -217,9 +174,12 @@ function loadCalendar(preferred){
     time.textContent=hour;
     row.append(date,document.createTextNode(name),time);
     list.append(row);
-    day.setAttribute('aria-label',label+' '+name+' '+hour);
+    rows.push(row);
+    }
+    const summary=lesson.map(([time,name])=>time+' · '+name).join(' / ');
+    day.setAttribute('aria-label',label+' '+summary);
     day.setAttribute('aria-pressed','false');
-    const reveal=()=>showTip(day,name,hour);
+    const reveal=()=>showTip(day,lesson);
     day.onpointerenter=e=>{if(e.pointerType!=='touch')reveal()};
     day.onpointerleave=e=>{if(e.pointerType!=='touch'&&anchor===day)hideTip()};
     day.onpointerdown=e=>{if(e.pointerType==='touch')reveal()};
@@ -229,8 +189,8 @@ function loadCalendar(preferred){
     day.onclick=()=>{
      reveal();
      grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===day)));
-     for(const item of list.children)item.classList.toggle('chosen',item===row);
-     selection.textContent=label+' · '+hour+' · '+name;
+     for(const item of list.children)item.classList.toggle('chosen',rows.includes(item));
+     selection.textContent=label+' · '+summary;
     };
    }
    grid.append(day);
@@ -278,12 +238,15 @@ async function syncDates(){
  try{
   const result=await fetch('schedule.js?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!result.ok)return;
-  const raw=(await result.text()).trim();
+  const raw=(await result.text()).trim().replace(/\r/g,'');
   if(!raw.startsWith('window.studioDates = '))return;
-  const updated=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,''));
-  if(!Array.isArray(updated)||!updated.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))return;
-  if(renderedDay===moscowDay()&&selectedMonth&&JSON.stringify(updated)===JSON.stringify(window.studioDates))return;
+  const [dayData,groupData]=raw.split(';\nwindow.studioGroups = ');
+  const updated=JSON.parse(dayData.slice(dayData.indexOf('=')+1).trim().replace(/;$/,''));
+  const groups=JSON.parse(groupData.trim().replace(/;$/,''));
+  if(!Array.isArray(updated)||!Array.isArray(groups))return;
+  if(renderedDay===moscowDay()&&selectedMonth&&JSON.stringify(updated)===JSON.stringify(window.studioDates)&&JSON.stringify(groups)===JSON.stringify(window.studioGroups))return;
   window.studioDates=updated;
+  window.studioGroups=groups;
   selectedMonth=loadCalendar(selectedMonth?.());
  }catch{ /* Keep the last successfully loaded dates when offline. */ }
  finally{checking=false}
